@@ -1,0 +1,8 @@
+{
+ "brand":"HyNote","aliases":[],"domain":"hynote.ai","market":"US","devtool":false,
+ "sells":"AI notes for study and meetings",
+ "description":"HyNote turns audio, YouTube links, images, text and PDFs into notes and supports flashcards and quizzes.",
+ "buyers":"English-speaking students, independent professionals and small teams",
+ "audiences":[{"title":"Students","blurb":"Study from videos, lecture recordings, photos and slides"},{"title":"Professionals","blurb":"Capture interviews and client calls and follow up on decisions"}],
+ "competitors":{"NotebookLM":{"domain":"notebooklm.google.com","aliases":["Notebook LM"]},"Quizlet":"quizlet.com","Knowt":"knowt.com","Otter.ai":{"domain":"otter.ai","aliases":["Otter"]},"Fireflies.ai":{"domain":"fireflies.ai","aliases":["Fireflies"]},"Granola":"granola.ai"}
+}

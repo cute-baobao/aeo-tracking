@@ -1,0 +1,61 @@
+# Local credentials
+.openai-key
+.env*
+!.env.example
+!.env.template
+*.pem
+*.key
+
+# API responses, citations and generated reports
+/runs/
+/answers/
+/answers-*/
+/history-*/
+/raw/
+/citations/
+/attempts/
+/results*.json
+/site-check.json
+/report.md
+/accuracy.md
+/competitors.md
+/fixes/
+
+# Historical HyNote exports and one-off analysis
+/limelit-*.json
+/chatgpt-*.json
+/sources-*.csv
+/review.csv
+/baseline.py
+/intake.md
+/search.md
+/coverage.md
+/expansion.md
+
+# Superseded V1 inputs and manual copy pack
+/prompts.md
+/questions.txt
+/paste-pack.md
+
+# Python environments and test artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Local editor, OS and temporary files
+.DS_Store
+._*
+.idea/
+.vscode/
+*.swp
+*.tmp
+*.log
