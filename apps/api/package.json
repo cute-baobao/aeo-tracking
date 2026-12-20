@@ -1,0 +1,19 @@
+{
+  "name": "@aeo/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aeo/contracts": "workspace:*",
+    "@aeo/db": "workspace:*",
+    "@aeo/domain": "workspace:*",
+    "hono": "^4.10.0",
+    "@hono/node-server": "^1.19.0",
+    "zod": "^3.25.76"
+  },
+  "exports": "./src/app.ts"
+}

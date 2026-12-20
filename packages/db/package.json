@@ -1,0 +1,16 @@
+{
+  "name": "@aeo/db",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aeo/contracts": "workspace:*",
+    "@aeo/domain": "workspace:*",
+    "drizzle-orm": "1.0.0-rc.6",
+    "zod": "^3.25.76"
+  }
+}

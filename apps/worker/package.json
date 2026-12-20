@@ -1,0 +1,16 @@
+{
+  "name": "@aeo/worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aeo/contracts": "workspace:*",
+    "@aeo/db": "workspace:*",
+    "@aeo/domain": "workspace:*",
+    "openai": "^6.0.0",
+    "zod": "^3.25.76"
+  }
+}

@@ -1,0 +1,29 @@
+name: Docker release archives
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        arch: [amd64, arm64]
+    env:
+      ARCH: ${{ matrix.arch }}
+      TAG: ${{ github.event.release.tag_name }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the runtime for the target architecture
+        run: |
+          docker buildx build --load --platform "linux/$ARCH" --provenance=false -t aeo-tracking:local .
+          docker save aeo-tracking:local | gzip > "aeo-tracking-linux-$ARCH.tar.gz"
+      - name: Attach Docker image to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" "aeo-tracking-linux-$ARCH.tar.gz" --clobber

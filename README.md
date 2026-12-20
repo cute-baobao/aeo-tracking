@@ -1,17 +1,46 @@
-# 两个市场的独立 API 采样
+# HyNote AEO Tracking
 
-双击「运行采集.command」，或在 Mac 终端运行以下命令。输入 OpenAI API Key 后按回车，输入时不回显。仅在内存中使用，不要把 Key 写入命令、题库或聊天。
+## Docker 快速启动
+
+从 [GitHub Releases](https://github.com/cute-baobao/aeo-tracking/releases/latest) 下载并解压 `aeo-tracking-docker.zip`。如果已有本机私有迁移包，直接解压该包即可。在解压后的目录中运行以下命令。
 
 ```sh
-cd /Users/wego/Documents/hynote-web-todo/aeo
-caffeinate -i python3 -B collect.py
+docker compose up -d --build
 ```
 
-- 只请求 https://api.openai.com/v1/responses 。模型 gpt-6-luna，推理 medium。每题仅发送英文原题。30 道学习、20 道办公，三轮独立打乱，90 + 60 = 150 次计费请求。每次都从空上下文开始，独立请求仍可能输出相同答案。
-- 使用美国搜索位置提示，模型自行决定是否搜索，external_web_access=false 仅用索引缓存。未检索的回答也保留。搜索与模型 token 可能分别计费。API 结果与 ChatGPT 客户端分开分析。
-- 输出在 runs/luna-us-v2-01/。raw 保存每次请求与原始响应，answers、answers-s2、answers-s3 保存正文，citations 保存回答引用和搜索操作，index.csv 汇总实际模型、时间、用量和摘要哈希。manifest.json 锁定问题和配置。历史 Limelit 和浏览器样本均不混入。
-- 中断后运行原命令会跳过已成功的请求。超时或错误会停止当次运行。检查 attempts/ 记录和 API 账单后，确认需要补发再执行 python3 collect.py --retry。没有自动重发，避免重复扣费。保持 Mac 联网且不要合盖。
-- python3 collect.py --dry-run 不调用 API。--limit 1 只新增一次请求，之后运行默认命令即可续跑。--limit 0 可以离线重建索引。下次复测使用 --run luna-us-v2-02。
+打开 [本地看板](http://127.0.0.1:8741/)。历史数据保存在当前目录的 `aeo-ts-data/`。详见[迁移、离线镜像和备份说明](DOCKER.md)。
 
-V1 结果保留在 runs/luna-us-01/。V2 使用 prompts-v2.md，每类最多 5 题。旧版和新版之间仅按 V1 编号和原题文本匹配同题，不按新版题号直接比较。
-# aeo-tracking
+## TypeScript 版本
+
+新版本使用 TanStack Start、Hono、Node.js Worker 和 SQLite。数据保存在独立的 `aeo-ts-data/`，不会迁移或修改 Python 版历史。品牌配置读取根目录的 `brand.json`。
+
+需要 Node.js 24 或更新版本及 pnpm。首次安装与构建：
+
+```sh
+pnpm install
+pnpm build
+node scripts/start.mjs --open
+```
+
+构建后可双击 Mac 上的「启动 TypeScript 看板.command」。启动只需 Node.js；浏览器打开 http://127.0.0.1:8741/。保持终端开启，Ctrl+C 可停止服务；正在发送的请求结束后 Worker 停止领取新样本。开发模式运行 `pnpm dev`。
+
+首次在题库管理导入 Markdown 并预览保存。新建采集时输入 Key，可先试跑一条，再从同一批次继续。新建和继续采集默认同时最多发送 3 个请求，每次确认时可设为 1–10 的整数。单条试跑只发送 1 个请求。分析单独确认，逐条执行。
+
+暂停或遇到请求错误后，系统停止发送新请求，等待已发出的请求结束并保存结果。遇到限流时，可在「继续采集」里调低并发数。需核对的请求只有在明确选择重试时才会再次发送。Key 不落盘。查看历史和刷新不会触发模型调用。
+
+数据概览默认按题库的「细分类别」汇总，可切换为「场景」或「提问类型」。点击分组查看该组趋势、题目和回答。批次详情按采集时的题库快照分组，显示各组已返回和计划采集的回答数。
+
+在「题库管理 → 自定义主题」创建主题并选择题目。同一题可以加入多个主题。「数据概览 → 自定义主题提及率」分别显示选中日和所选区间的 HyNote 提及率。主题成员按题号关联，调整主题后会按现有回答重新统计。
+
+备份 `aeo-ts-data/` 和 `brand.json`。数据库及原始响应包含明文回答和题目。采集与分析使用真实 OpenAI API 时可能产生费用，实际模型权限和账单需通过单条试跑核对。
+
+离线验收：
+
+```sh
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm test:browser
+```
+
+浏览器验收使用本机 Google Chrome 和隔离的模拟数据。可用 `AEO_TEST_COMPILED=1 pnpm test` 在构建后验证编译出的 Worker。

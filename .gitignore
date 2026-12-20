@@ -59,3 +59,21 @@ dist/
 *.swp
 *.tmp
 *.log
+
+# Dashboard question bank & local lock
+/aeo-local/
+
+# TypeScript workspace and independent local data
+node_modules/
+.pnpm-store/
+/aeo-ts-data/
+/backups/
+*.sqlite
+*.sqlite-*
+*.tar.gz
+*.zip
+.output/
+.vinxi/
+playwright-report/
+test-results/
+.tanstack/

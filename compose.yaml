@@ -1,0 +1,18 @@
+services:
+  dashboard:
+    build: .
+    image: aeo-tracking:local
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 5m
+    ports:
+      - "127.0.0.1:8741:8741"
+    volumes:
+      - ./aeo-ts-data:/app/aeo-ts-data
+      - ./brand.json:/app/brand.json:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8741/api/v1/health').then(async r=>process.exit(r.ok && (await r.json()).ok ? 0 : 1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
