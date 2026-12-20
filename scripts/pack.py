@@ -78,6 +78,9 @@ def pack(private):
             if private:
                 for rel, data in snapshot(stage).items():
                     archive.writestr('aeo-ts-data/' + rel, data)
+                prompts = out / 'prompts-v2.md'
+                if prompts.is_file() and not prompts.is_symlink():
+                    archive.write(prompts, prompts.name)
         with ZipFile(bundle) as archive:
             if archive.testzip() is not None:
                 raise RuntimeError('压缩包校验失败')

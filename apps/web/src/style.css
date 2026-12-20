@@ -8,3 +8,9 @@
 .topic-questions label{padding:10px;align-items:flex-start;border-bottom:1px solid var(--line);cursor:pointer}
 .topic-questions label:last-child{border-bottom:0}
 .topic-questions small{display:block;margin-top:3px;color:var(--muted)}
+
+.mcpAccess{border:0;padding:0;border-radius:16px;max-width:calc(100vw - 28px);color:inherit;white-space:normal}
+.mcpAccess::backdrop{background:rgba(20,30,54,.4)}
+.mcpAccess textarea{font:13px/1.6 monospace;overflow-wrap:anywhere;resize:vertical;min-height:68px}
+.mcpAccess input,.mcpAccess textarea{min-width:0;width:100%}
+.mcpAccess [role=status]{color:var(--muted);font-size:12px}

@@ -10,6 +10,16 @@ docker compose up -d --build
 
 打开 [本地看板](http://127.0.0.1:8741/)。历史数据保存在当前目录的 `aeo-ts-data/`。详见[迁移、离线镜像和备份说明](DOCKER.md)。
 
+## 在 Codex 中查询数据
+
+从 v1.1.0 开始，看板内置只读 MCP，可查询每日提及率、分类与主题、各题表现、回答全文和引用来源。启动看板后，点击「MCP 接入」复制命令，或在同一台电脑上运行以下命令。
+
+```sh
+codex mcp add aeo-tracking --url http://127.0.0.1:8741/mcp
+```
+
+查询时请保持看板运行。详见[接入说明和提问示例](DOCKER.md#在-codex-中使用内置-mcp)。
+
 ## TypeScript 版本
 
 新版本使用 TanStack Start、Hono、Node.js Worker 和 SQLite。数据保存在独立的 `aeo-ts-data/`，不会迁移或修改 Python 版历史。品牌配置读取根目录的 `brand.json`。

@@ -9,6 +9,8 @@ COPY scripts/start.mjs scripts/container.mjs scripts/
 COPY brand.json ./
 
 FROM node:24-bookworm-slim AS runtime
+LABEL org.opencontainers.image.version="1.1.0" \
+      org.opencontainers.image.source="https://github.com/cute-baobao/aeo-tracking"
 WORKDIR /app
 ENV NODE_ENV=production AEO_CONTAINER=1
 COPY --from=build /app/pnpm-workspace.yaml /app/brand.json ./

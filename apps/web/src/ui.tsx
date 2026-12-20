@@ -39,6 +39,7 @@ export function Layout({children}:{children:ReactNode}){
   return <C.Provider value={{session:sessionQ.data,paid:open,newRun,refresh}}>
     <div className="app"><header><div className="logo">H<span>·</span></div><div className="wordmark">HyNote <small>AEO Tracking</small></div>
       <nav><Link to="/" search={{metric:'mention',common:true,sort:'id'}} activeProps={{className:'selected'}}>数据概览</Link><Link to="/runs" activeProps={{className:'selected'}}>采集记录</Link><Link to="/prompts" activeProps={{className:'selected'}}>题库管理</Link></nav>
+      <McpAccess/>
       <button className="primary" onClick={newRun} disabled={!bank.data?.rows.length||!!task.data?.job}>＋ 新建采集</button>
     </header>
     {sessionQ.error&&<div className="notice">{sessionQ.error.message}</div>}
@@ -50,6 +51,29 @@ export function Layout({children}:{children:ReactNode}){
     <main>{children}</main></div>
     {paid&&<PaidDialog item={paid} error={error} close={()=>setPaid(null)} send={send}/>}
   </C.Provider>
+}
+function McpAccess(){
+  const dialog=useRef<HTMLDialogElement>(null);
+  const [message,setMessage]=useState('');
+  const endpoint='http://127.0.0.1:8741/mcp';
+  const command='codex mcp add aeo-tracking --url '+endpoint;
+  async function copy(){
+    try{await navigator.clipboard.writeText(command);setMessage('命令已复制')}
+    catch{setMessage('请选中上方命令并手动复制')}
+  }
+  return <>
+    <button onClick={()=>{setMessage('');dialog.current?.showModal()}}>MCP 接入</button>
+    <dialog className="mcpAccess" ref={dialog} aria-labelledby="mcp-title">
+      <div className="dialog">
+        <h2 id="mcp-title">在 Codex 中分析提及率</h2>
+        <p>保持看板服务运行。Codex 可以只读查询每日提及率、分类、主题、单题回答和来源。查询不会启动采集或修改数据。</p>
+        <label>Streamable HTTP 地址<input readOnly value={endpoint} onFocus={e=>e.currentTarget.select()}/></label>
+        <label>首次接入时在本机终端运行<textarea readOnly rows={2} value={command} onFocus={e=>e.currentTarget.select()}/></label>
+        <p>连接后可以问 Codex「找出最近一次采集中零提及的分类，结合回答原文和引用来源给出优化建议。」</p>
+        <div className="actions"><span role="status">{message}</span><button onClick={()=>dialog.current?.close()}>关闭</button><button className="primary" onClick={copy}>复制命令</button></div>
+      </div>
+    </dialog>
+  </>;
 }
 function PaidDialog({item,error,close,send}:{item:Paid;error:string;close:()=>void;send:(k:string,one:boolean,retry:string[],operation:string,concurrency?:number)=>Promise<void>}){
   const [operation]=useState(()=>crypto.randomUUID());

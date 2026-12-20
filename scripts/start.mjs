@@ -13,7 +13,7 @@ const api=spawn(process.execPath,[resolve(root,'apps/api/dist/index.js')],{cwd:r
 const server=createServer((req,res)=>{
   if(req.headers.host!=='127.0.0.1:8741'){res.writeHead(403).end();return}
   const url=new URL(req.url||'/','http://127.0.0.1:8741');
-  if(url.pathname.startsWith('/api/')){
+  if(url.pathname.startsWith('/api/') || url.pathname==='/mcp'){
     const upstream=proxy({hostname:'127.0.0.1',port:8742,path:req.url,method:req.method,headers:{...req.headers,host:'127.0.0.1:8742'}},r=>{res.writeHead(r.statusCode||502,r.headers);r.pipe(res)});
     upstream.on('error',()=>{if(!res.headersSent)res.writeHead(502,{'Content-Type':'application/json'});res.end('{"error":"API 未启动"}')});req.pipe(upstream);return;
   }

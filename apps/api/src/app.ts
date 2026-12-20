@@ -4,6 +4,7 @@ import { fork } from 'node:child_process';
 import { resolve } from 'node:path';
 import { z } from 'zod';
 import { openDb,recover,rootDir } from '@aeo/db';
+import { handleMcp } from '@aeo/mcp';
 import { hash,dashboard,parseMarkdown,host,groupPromptResults,summarizeTopics } from '@aeo/domain';
 import { bankSchema,newRunSchema,resumeSchema,analysisSchema,settings,promptDimensionSchema,promptDimensions,topicInputSchema } from '@aeo/contracts';
 
@@ -62,13 +63,15 @@ export function createApp(options:{launch?:(jobId:string,key:string)=>void}={}){
       const origin=c.req.header('origin');
       if(!allowed.includes(hostHeader)||(origin&&!['http://127.0.0.1:8741','http://127.0.0.1:8742'].includes(origin)))
         return c.json({code:'FORBIDDEN',error:'仅允许本机访问'},403);
-      if(!['GET','HEAD'].includes(c.req.method)){
+      if(c.req.path!=='/mcp' && !['GET','HEAD'].includes(c.req.method)){
         const supplied=Buffer.from(c.req.header('x-aeo-token')||''),expected=Buffer.from(token);
         if(supplied.length!==expected.length||!timingSafeEqual(supplied,expected)||!c.req.header('content-type')?.startsWith('application/json'))
           return c.json({code:'FORBIDDEN',error:'请刷新页面后重试'},403);
       }
       await next();c.header('Cache-Control','no-store');c.header('X-Content-Type-Options','nosniff');
     })
+    .post('/mcp',c=>handleMcp(c.req.raw,db.dir))
+    .all('/mcp',c=>c.body(null,405,{Allow:'POST'}))
     .get('/api/v1/health',c=>c.json({ok:true}))
     .get('/api/v1/session',c=>c.json({token,settings,catalog:db.catalog()}))
     .get('/api/v1/prompts',c=>c.json({rows:db.bank(),version:hash(db.bank())}))
